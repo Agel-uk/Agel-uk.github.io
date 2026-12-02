@@ -1,0 +1,32 @@
+.guide-decision-tool:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.guide-decision-tool label {
+  display: grid;
+  gap: .25rem;
+  align-content: start;
+}
+
+.guide-decision-tool input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  padding: .5rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+}
+
+.guide-decision-tool button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.guide-decision-tool output {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
