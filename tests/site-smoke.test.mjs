@@ -83,13 +83,20 @@ test('total cost calculator performs real calculations',()=>{
   const html=read('total-cost-calculator.html');
   const blocks=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.includes('out-monthly'));
   assert.equal(blocks.length,1,'expected calculator script');
-  const ids=['price','tax','shipping','extras','monthly','years','total','out-price','out-tax','out-extras','out-recurring','out-monthly'];
-  const el=Object.fromEntries(ids.map(id=>[id,{value:'0',textContent:'',listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}}]));
+  const ids=['price','tax','checkout-tax','tax-label','shipping','extras','monthly','years','total','out-price','out-tax','out-upfront','out-extras','out-recurring','out-monthly'];
+  const el=Object.fromEntries(ids.map(id=>[id,{value:'',textContent:'',listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}}]));
   runInNewContext(blocks[0],{document:{getElementById(id){assert.ok(el[id],id);return el[id];}},Intl,Number,Math,Object});
   Object.assign(el.price,{value:'120'});el.tax.value='8';el.shipping.value='10';el.extras.value='20';el.monthly.value='5';el.years.value='2';
   el.price.listeners.input();
   assert.equal(el.total.textContent,'$279.60');
   assert.equal(el['out-recurring'].textContent,'$120.00');
+  el['checkout-tax'].value='11.25';
+  el['checkout-tax'].listeners.input();
+  assert.equal(el['out-upfront'].textContent,'$161.25');
+  assert.equal(el.total.textContent,'$281.25');
+  el['checkout-tax'].value='0';
+  el['checkout-tax'].listeners.input();
+  assert.equal(el['out-tax'].textContent,'$0.00');
 });
 
 
