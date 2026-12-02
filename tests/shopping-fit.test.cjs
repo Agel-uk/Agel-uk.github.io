@@ -74,3 +74,17 @@ test("canonical tool pages are discoverable and disclose their tagged retailer l
     assert.doesNotMatch(html, /pagead2\.googlesyndication\.com/);
   }
 });
+
+test("visible tool breadcrumbs and structured data use the root canonical paths", () => {
+  for (const slug of ["usb-c-dock-checker", "carry-on-fit-checker"]) {
+    const html = read(slug + ".html");
+    const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(schema["@type"], "BreadcrumbList");
+    assert.equal(schema.itemListElement[1].item, "https://agel-uk.github.io/" + slug + ".html");
+    assert.match(html, /aria-label="Breadcrumb"><a href="index.html#tools">Shopping tools<\/a>/);
+    assert.match(html, /href="#shop" data-shopping-next hidden/);
+    assert.match(html, /id="shop"/);
+  }
+  assert.match(read("carry-on-fit-checker.html"), /k=carry\+on\+luggage\+external\+dimensions/);
+  assert.match(read("index.html"), /"@type": "WebSite"/);
+});

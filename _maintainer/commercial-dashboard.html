@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>DealLens US commercial performance dashboard</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#172a35;background:#f5f8f7}
+*{box-sizing:border-box}
+body{margin:0}
+header,main{max-width:1080px;margin:auto;padding:1.5rem}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin-bottom:.5rem}
+h2{margin-top:0}
+section,fieldset{background:white;border:1px solid #d0dfda;border-radius:.65rem;padding:1rem;margin:0 0 1rem;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+label{display:grid;gap:.3rem;margin:.7rem 0}
+input,button{font:inherit;padding:.45rem;border:1px solid #748680;border-radius:.4rem;min-height:44px;width:100%}
+button{width:auto;color:white;background:#185748;cursor:pointer}
+.stat{font-weight:750;color:#185748}
+p{max-width:76ch}
+dt{font-weight:650}
+dd{margin:0 0 .7rem}
+</style>
+</head>
+<body>
+<header>
+<h1>US commercial performance</h1>
+<p>Owner scorecard for DealLens AI. Open this file locally. Enter totals from the same completed reporting period. The page uses no network, storage or analytics.</p>
+</header>
+<main>
+<section aria-labelledby="verified">
+  <h2 id="verified">Verified technical baseline</h2>
+  <p><strong>37 sitemap URLs</strong> returned HTTP 200 with matching root canonicals after production PR #76. <strong>16 buying guides</strong> are linked on the homepage. Browser QA confirmed consented tool and Amazon events were generated. These are release checks and exclude commercial activity.</p>
+  <p>Account metrics are unavailable until you enter them. Zero is a reported result. A rate with a zero denominator is unavailable.</p>
+</section>
+<form>
+  <fieldset>
+    <legend>Reporting period</legend>
+    <div class="grid">
+      <label>Start date<input id="period-start" type="date"></label>
+      <label>End date<input id="period-end" type="date"></label>
+    </div>
+  </fieldset>
+  <div class="grid">
+    <fieldset>
+      <legend>Search Console · US · Web</legend>
+      <label>Impressions<input id="impressions" type="number" min="0" step="1"></label>
+      <label>Clicks<input id="clicks" type="number" min="0" step="1"></label>
+    </fieldset>
+    <fieldset>
+      <legend>GA4 · US · Organic Search</legend>
+      <label>Sessions<input id="sessions" type="number" min="0" step="1"></label>
+      <label>Engaged sessions<input id="engaged" type="number" min="0" step="1"></label>
+      <label>Sessions landing on a fit tool<input id="tool-sessions" type="number" min="0" step="1"></label>
+      <label>Those sessions with a tool completion<input id="completions" type="number" min="0" step="1"></label>
+      <label>Organic sessions with a tagged Amazon handoff<input id="affiliate-sessions" type="number" min="0" step="1"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Associates US · deallensai-20</legend>
+      <label>Associates clicks<input id="amazon-clicks" type="number" min="0" step="1"></label>
+      <label>Ordered items<input id="orders" type="number" min="0" step="1"></label>
+      <label>Earned fees after adjustments (USD)<input id="fees" type="number" step=".01"></label>
+    </fieldset>
+    <fieldset>
+      <legend>AdSense and direct costs</legend>
+      <label>Site earnings (USD)<input id="ads" type="number" step=".01"></label>
+      <label>Direct expenses (USD)<input id="costs" type="number" min="0" step=".01"></label>
+    </fieldset>
+  </div>
+  <button type="reset">Clear entered figures</button>
+</form>
+<section aria-labelledby="summary">
+  <h2 id="summary">Period scorecard</h2>
+  <p id="period">Reporting dates unavailable</p>
+  <div class="grid">
+    <dl>
+      <dt>US organic clicks</dt><dd class="stat" id="out-clicks">Unavailable</dd>
+      <dt>Search CTR</dt><dd class="stat" id="out-ctr">Unavailable</dd>
+      <dt>Engaged sessions</dt><dd class="stat" id="out-engaged">Unavailable</dd>
+      <dt>Tool completion rate</dt><dd class="stat" id="out-complete">Unavailable</dd>
+      <dt>Sessions with tagged handoff</dt><dd class="stat" id="out-handoff">Unavailable</dd>
+    </dl>
+    <dl>
+      <dt>Amazon ordered items per click</dt><dd class="stat" id="out-orders">Unavailable</dd>
+      <dt>Amazon fees</dt><dd class="stat" id="out-fees">Unavailable</dd>
+      <dt>Amazon fees per Associates click</dt><dd class="stat" id="out-epc">Unavailable</dd>
+      <dt>AdSense earnings</dt><dd class="stat" id="out-ads">Unavailable</dd>
+      <dt>Contribution after direct expenses</dt><dd class="stat" id="out-net">Unavailable</dd>
+    </dl>
+  </div>
+  <p>Use deduplicated GA4 sessions for completion and handoff. Associates and AdSense totals can include other acquisition channels. Keep them separate from the US organic funnel.</p>
+</section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const money = new Intl.NumberFormat("en-US", { style:"currency", currency:"USD" });
+  const pct = new Intl.NumberFormat("en-US", { style:"percent", maximumFractionDigits:2 });
+  const number = new Intl.NumberFormat("en-US", { maximumFractionDigits:3 });
+  const value = id => {
+    const input = byId(id);
+    return input.validity.valid && Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : null;
+  };
+  const rate = (numerator, denominator, bounded = true) => {
+    const top = value(numerator), bottom = value(denominator);
+    return top === null || bottom === null || bottom <= 0 || (bounded && top > bottom) ? null : top / bottom;
+  };
+  function show(id, amount, formatter) {
+    byId("out-" + id).textContent = amount === null ? "Unavailable" : formatter.format(amount);
+  }
+  function render() {
+    const start = byId("period-start").value, end = byId("period-end").value;
+    byId("period").textContent = start && end && start <= end ? start + " to " + end : "Reporting dates unavailable";
+    show("clicks", value("clicks"), number);
+    show("ctr", rate("clicks","impressions",false), pct);
+    show("engaged", rate("engaged","sessions"), pct);
+    show("complete", rate("completions","tool-sessions"), pct);
+    show("handoff", rate("affiliate-sessions","sessions"), pct);
+    show("orders", rate("orders","amazon-clicks",false), number);
+    show("fees", value("fees"), money);
+    show("epc", rate("fees","amazon-clicks",false), money);
+    show("ads", value("ads"), money);
+    const fees = value("fees"), ads = value("ads"), costs = value("costs");
+    show("net", [fees,ads,costs].includes(null) ? null : fees + ads - costs, money);
+  }
+  const form = document.querySelector("form");
+  form.addEventListener("submit", event => event.preventDefault());
+  form.addEventListener("input", render);
+  form.addEventListener("reset", () => setTimeout(render, 0));
+  render();
+})();
+</script>
+</body>
+</html>

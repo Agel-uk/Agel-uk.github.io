@@ -41,6 +41,7 @@
   for (const form of document.querySelectorAll("[data-shopping-fit]")) {
     const tool = form.dataset.shoppingFit;
     const output = form.querySelector("output");
+    const next = form.querySelector("[data-shopping-next]");
     const toggle = form.elements.namedItem("second");
     if (toggle) {
       const secondLimits = form.querySelector("[data-other-limits]");
@@ -48,11 +49,15 @@
       toggle.addEventListener("change", sync);
       sync();
     }
-    form.addEventListener("input", () => { output.textContent = ""; });
+    form.addEventListener("input", () => {
+      output.textContent = "";
+      if (next) next.hidden = true;
+    });
     form.addEventListener("submit", event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
       output.textContent = tools[tool](form.elements);
+      if (next) next.hidden = false;
       window.DealLensAnalytics?.recordToolComplete(tool);
     });
     form.hidden = false;
