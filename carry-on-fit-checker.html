@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare two carry-on listings against one or two flights using packed outside dimensions in inches, including wheels and handles.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://agel-uk.github.io/carry-on-fit-checker.html">
+  <title>Carry-on fit checker for two bags | DealLens AI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shopping-fit.css">
+  <script src="analytics.js" defer></script>
+  <script src="shopping-fit.js" defer></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">DealLens <span>AI</span></a><nav aria-label="Main navigation"><a href="index.html#guides">Buying guides</a><a href="decision-lab.html">Compare products</a><a href="total-cost-calculator.html">Total cost</a></nav></header>
+<main class="fit-page">
+  <h1>Carry-on fit checker for two bags</h1>
+  <p>Compare two carry-on listings against one or two flights using packed outside dimensions in inches, including wheels and handles. The starting values are hypothetical and you can replace them with your own. The calculations run in your browser.</p>
+  <section class="panel">
+    <h2>Check your setup</h2>
+    <form class="fit-grid" data-shopping-fit="luggage" hidden>
+      <fieldset class="fit-fieldset"><legend>Bag A, packed exterior</legend><label>Dimension 1 (in)<input name="a1" type="number" min="0.001" max="100" step=".001" value="22" required></label><label>Dimension 2 (in)<input name="a2" type="number" min="0.001" max="100" step=".001" value="14" required></label><label>Dimension 3 (in)<input name="a3" type="number" min="0.001" max="100" step=".001" value="9.5" required></label></fieldset>
+<fieldset class="fit-fieldset"><legend>Bag B, packed exterior</legend><label>Dimension 1 (in)<input name="b1" type="number" min="0.001" max="100" step=".001" value="21.5" required></label><label>Dimension 2 (in)<input name="b2" type="number" min="0.001" max="100" step=".001" value="14" required></label><label>Dimension 3 (in)<input name="b3" type="number" min="0.001" max="100" step=".001" value="8.5" required></label></fieldset>
+<fieldset class="fit-fieldset"><legend>First flight’s per-side limits</legend><label>Dimension 1 (in)<input name="limit1" type="number" min="0.001" max="100" step=".001" value="22" required></label><label>Dimension 2 (in)<input name="limit2" type="number" min="0.001" max="100" step=".001" value="14" required></label><label>Dimension 3 (in)<input name="limit3" type="number" min="0.001" max="100" step=".001" value="9" required></label></fieldset>
+<label class="fit-check fit-wide"><input type="checkbox" name="second"> Check a second flight’s per-side limits.</label>
+<fieldset class="fit-fieldset" data-other-limits disabled hidden><legend>Second flight’s per-side limits</legend><label>Dimension 1 (in)<input name="other1" type="number" min="0.001" max="100" step=".001" value="21.5" required></label><label>Dimension 2 (in)<input name="other2" type="number" min="0.001" max="100" step=".001" value="15" required></label><label>Dimension 3 (in)<input name="other3" type="number" min="0.001" max="100" step=".001" value="8.5" required></label></fieldset>
+      <div class="fit-wide"><button class="btn primary" type="submit">Check fit</button></div>
+      <output aria-live="polite"></output>
+    </form>
+    <noscript><p>Use the worked example below to check by hand.</p></noscript>
+  </section>
+  <h2>Use the castor-to-handle dimensions</h2>
+  <p>Measure each bag packed as you would travel. Include wheels, fixed handles and any expanded pockets. Enter the published per-side limits for the operating airlines. The tool compares sorted sides, which allows the bag to turn in a rectangular sizer. It checks per-side clearance only. Confirm linear size, weight, ticket allowance and aircraft restrictions separately.</p>
+  <p><a href="https://www.aa.com/i18n/travel-info/baggage/carry-on-baggage.jsp">American Airlines carry-on rules</a> and <a href="https://www.delta.com/us/en/baggage/carry-on-baggage">Delta carry-on rules</a> provide airline examples. For a connection, use the policies of the carriers actually operating your flights.</p>
+  <h2>Worked example</h2>
+  <p>Against an illustrative 22 × 14 × 9 in limit, Bag A (22 × 14 × 9.5 in) is half an inch over. Bag B (21.5 × 14 × 8.5 in) is within the dimensions but has zero width clearance. If a second flight’s limit is 21.5 × 15 × 8.5 in, Bag B still meets both sets of per-side limits. Leave room for pockets or seams that bulge when packed.</p>
+  <section class="panel">
+    <h2>Compare listings after you check fit</h2>
+    <p><a href="guide-carry-on-luggage.html">Read the full buying guide</a> or <a href="total-cost-calculator.html">add tax and shipping to your estimate</a>.</p>
+    <p>As an Amazon Associate I earn from qualifying purchases.</p>
+    <a class="btn" href="https://www.amazon.com/s?k=carry+on+luggage+22x14x9+wheels&amp;tag=deallensai-20" target="_blank" rel="sponsored nofollow noopener">Compare carry-on luggage on Amazon US (paid link)</a>
+  </section>
+</main>
+<footer><p><a href="editorial-policy.html">Editorial policy</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></p></footer>
+</body>
+</html>

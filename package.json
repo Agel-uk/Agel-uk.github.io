@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node api/server.js",
-    "test:smoke": "node --test tests/site-smoke.test.mjs tests/guide-decision-tools.test.cjs"
+    "test:smoke": "node --test tests/site-smoke.test.mjs tests/guide-decision-tools.test.cjs tests/shopping-fit.test.cjs"
   },
   "dependencies": {
     "express": "^5.1.0",

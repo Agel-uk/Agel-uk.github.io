@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Check whether a USB-C dock meets your laptop’s charging and display needs, then add the cost of missing accessories.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://agel-uk.github.io/usb-c-dock-checker.html">
+  <title>USB-C dock compatibility and cost checker | DealLens AI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shopping-fit.css">
+  <script src="analytics.js" defer></script>
+  <script src="shopping-fit.js" defer></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">DealLens <span>AI</span></a><nav aria-label="Main navigation"><a href="index.html#guides">Buying guides</a><a href="decision-lab.html">Compare products</a><a href="total-cost-calculator.html">Total cost</a></nav></header>
+<main class="fit-page">
+  <h1>USB-C dock compatibility and cost checker</h1>
+  <p>Check whether a USB-C dock meets your laptop’s charging and display needs, then add the cost of missing accessories. The starting values are hypothetical and you can replace them with your own. The calculations run in your browser.</p>
+  <section class="panel">
+    <h2>Check your setup</h2>
+    <form class="fit-grid" data-shopping-fit="dock" hidden>
+      <label>Laptop charging target (W)<input name="target" type="number" min="1" max="500" step="1" value="65" required></label>
+<label>Dock output to your laptop (W)<input name="host" type="number" min="0" max="500" step="1" value="60" required></label>
+<label>External monitors you need<input name="screens" type="number" min="1" max="8" step="1" value="2" required></label>
+<label>Monitors supported at your resolution and refresh rate (0 if unknown)<input name="verified" type="number" min="0" max="8" step="1" value="0" required></label>
+<label>Dock price (USD)<input name="price" type="number" min="0" max="100000" step=".01" value="89" required></label>
+<label>Missing cables, adapter or charger (USD)<input name="extras" type="number" min="0" max="100000" step=".01" value="25" required></label>
+<label class="fit-check fit-wide"><input type="checkbox" name="connection"> I verified the laptop port, dock connection and monitor inputs.</label>
+<label class="fit-check fit-wide"><input type="checkbox" name="charge"> I verified the laptop accepts charging through this port and cable.</label>
+      <div class="fit-wide"><button class="btn primary" type="submit">Check fit</button></div>
+      <output aria-live="polite"></output>
+    </form>
+    <noscript><p>Use the worked example below to check by hand.</p></noscript>
+  </section>
+  <h2>Use host watts and the exact display table</h2>
+  <p>Find the power delivered to your laptop in the dock manual. Adapter input wattage can include power for the dock and accessories. Use your laptop manufacturer’s charging guidance or the supplied charger’s rating as a comparison target if the manual gives no separate target.</p>
+  <p>For displays, count only the supported combination at the resolution and refresh rate you need. Verify the laptop model, OS, dock variant, cable and monitor inputs. If the manufacturer documents only one screen for your setup, a dock with two HDMI ports does not establish support for two.</p>
+  <p><a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/docking">Microsoft docking guidance</a> explains power budgeting. The <a href="https://downloads.dell.com/topicspdf/dell-wd19-130w-dock_Users-Guide_en-us.pdf">Dell WD19 manual</a> shows separate host power and display-resolution tables.</p>
+  <h2>Worked example</h2>
+  <p>A hypothetical $89 dock plus $25 in missing accessories costs $114 before tax and shipping. Its 60 W host output is 5 W below a 65 W target, and two monitor ports are insufficient evidence of dual-display support. Check the exact combination or plan to use a separate laptop charger if the manufacturer supports that setup.</p>
+  <section class="panel">
+    <h2>Compare listings after you check fit</h2>
+    <p><a href="guide-laptops.html">Read the full buying guide</a> or <a href="total-cost-calculator.html">add tax and shipping to your estimate</a>.</p>
+    <p>As an Amazon Associate I earn from qualifying purchases.</p>
+    <a class="btn" href="https://www.amazon.com/s?k=usb+c+docking+station+power+delivery&amp;tag=deallensai-20" target="_blank" rel="sponsored nofollow noopener">Compare USB-C docks on Amazon US (paid link)</a>
+  </section>
+</main>
+<footer><p><a href="editorial-policy.html">Editorial policy</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></p></footer>
+</body>
+</html>

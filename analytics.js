@@ -8,6 +8,7 @@
   const choice=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
   const save=v=>{try{localStorage.setItem(KEY,v)}catch{}};
   let enabled=false;
+  const fitPages = new Set(["usb-c-dock-checker.html", "carry-on-fit-checker.html"]);
   function send(event,params){
     if(!enabled||typeof window.gtag!=="function")return;
     window.gtag("event",event,{...params,transport_type:"beacon"});
@@ -56,7 +57,7 @@
     if(page==="us-buying-guides.html"||page==="amazon.html"){
       return {name:"guide_hub_click",params:{destination:page,source_page:location.pathname.split("/").pop()||"index.html"}};
     }
-    if(page==="decision-lab.html"||page==="ownership-cost.html"||page==="us-shopping.html"||page==="us-shopping-checklist.html"||page==="total-cost-calculator.html"){
+    if(fitPages.has(page)||page==="decision-lab.html"||page==="ownership-cost.html"||page==="us-shopping.html"||page==="us-shopping-checklist.html"||page==="total-cost-calculator.html"){
       return {name:"buyer_path_click",params:{destination:page,source_page:location.pathname.split("/").pop()||"index.html"}};
     }
     return null;
@@ -90,7 +91,28 @@
       event_timeout:300
     });
   },{capture:true});
-  document.addEventListener("submit",function(e){const form=e.target;if(!(form instanceof HTMLFormElement))return;let action;try{action=new URL(form.action,location.href)}catch{return}if(action.hostname==="amazon.com"||action.hostname.startsWith("www.amazon.")||action.hostname.startsWith("amazon.")){send("retailer_search_submit",{retailer:"amazon",market_host:action.hostname,source_page:location.pathname.split("/").pop()||"index.html"})}},true);
+  document.addEventListener("submit", function(event) {
+    const form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.id !== "usSearch") return;
+    const action = new URL(form.action, location.href);
+    if (action.origin !== "https://www.amazon.com" || action.pathname !== "/s") return;
+    const tag = new FormData(form).get("tag");
+    send("retailer_search_submit", {
+      retailer: "amazon",
+      market_host: action.hostname,
+      source_page: "us-shopping.html",
+      affiliate_tag_present: typeof tag === "string" && /^[a-z0-9][a-z0-9-]{1,48}-20$/i.test(tag)
+    });
+  });
   document.addEventListener("DOMContentLoaded",()=>{if(choice()==="yes")start();else banner()});
-  window.DealLensAnalytics={enabled:()=>enabled,resetConsent:()=>{save("no");location.reload()}};
+  window.DealLensAnalytics = {
+    enabled: () => enabled,
+    resetConsent: () => { save("no"); location.reload(); },
+    recordToolComplete(tool) {
+      const source = location.pathname.split("/").pop();
+      const intendedPage = tool === "dock" ? "usb-c-dock-checker.html"
+        : tool === "luggage" ? "carry-on-fit-checker.html" : null;
+      if (source === intendedPage) send("shopping_tool_complete", { tool, source_page: source });
+    }
+  };
 })();
