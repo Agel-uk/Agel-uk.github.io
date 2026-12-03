@@ -26,6 +26,11 @@
 
   for (const guide of guides) category.add(new Option(guide.name, guide.url));
   const categoryLinks = new Map(guides.map(guide => [guide.url, guide]));
+  const requestedCategory = new URLSearchParams(location.search).get("item");
+  if (categoryLinks.has(requestedCategory)) {
+    category.value = requestedCategory;
+    stage.value = "compare";
+  }
   const cents = input => input.value === "" ? null : Math.round(input.valueAsNumber * 100);
 
   function validAmount(value) {
@@ -78,6 +83,10 @@
     get("plan-next").textContent = next[1];
     get("plan-guide").href = guide.guide || guide.url;
     get("plan-guide").hidden = get("plan-next").href === get("plan-guide").href;
+    const comparison = guide.comparison;
+    const compare = get("plan-compare");
+    compare.hidden = !comparison || get("plan-next").href === new URL(comparison, location.href).href;
+    if (comparison) compare.href = comparison;
     saveStatus.textContent = "Saving is optional. Use it to resume a purchase later.";
     result.hidden = false;
     get("result-heading").focus();
@@ -92,6 +101,26 @@
     render({category:category.value, stage:stage.value, budget:cents(budget), total:cents(total)});
     window.DealLensAnalytics?.recordToolComplete("planner");
   });
+  for (const id of ["plan-next", "plan-guide", "plan-compare"]) {
+    get(id).addEventListener("click", event => {
+      if (!currentPlan || event.defaultPrevented) return;
+      const link = event.currentTarget;
+      const destination = new URL(link.href);
+      const comparison = destination.pathname.endsWith("/decision-lab.html");
+      const standardClick = !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+      if (comparison && standardClick) {
+        try {
+          const handoff = { category: destination.searchParams.get("category"), budget: currentPlan.budget };
+          sessionStorage.setItem("deallens-comparison-handoff-v1", JSON.stringify(handoff));
+        } catch {}
+      }
+      const action = comparison ? "comparison"
+        : destination.pathname.endsWith("/us-shopping-checklist.html") ? "checkout"
+        : id === "plan-guide" || (currentPlan.stage === "research" && currentPlan.category.startsWith("guide-"))
+          ? "guide" : "tool";
+      window.DealLensAnalytics?.recordPlannerNext(action);
+    });
+  }
   get("save-plan").addEventListener("click", () => {
     if (!currentPlan) return;
     try {
