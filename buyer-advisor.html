@@ -1,26 +1,50 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
-<meta name="description" content="Build a practical US shopping brief: choose your use case, set a total budget, verify compatibility and compare ownership costs before buying.">
+<meta name="description" content="Get a shopping plan for your category, buying stage and USD budget. Check compatibility, compare listings and save your plan on this device.">
 <link rel="canonical" href="https://agel-uk.github.io/buyer-advisor.html">
-<title>Buyer Advisor: Build Your Shopping Checklist | DealLens AI</title>
+<title>Personal Shopping Planner for US Buyers | DealLens AI</title>
 <link rel="stylesheet" href="styles.css">
-
+<link rel="stylesheet" href="shopping-fit.css">
+<script src="buyer-advisor-data.js" defer></script>
+<script src="analytics.js" defer></script>
+<script src="buyer-advisor.js" defer></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="index.html">DealLens <span>AI</span></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="amazon.html">Buying Guides</a><a href="decision-lab.html">Decision Lab</a><a href="about.html">Methodology</a></nav></header>
-<main>
-<section class="hero compact"><p class="eyebrow">INDEPENDENT US BUYING RESEARCH</p><h1>Build a better buying brief.</h1><p>Before comparing products, write down the requirements that would make a purchase useful for your household, work or travel. This page is a practical checklist, not an automated product recommendation or a live pricing tool.</p></section>
-<section class="panel prose"><h2>1. Define the job the product must do</h2><p>Describe your primary use case in one sentence. For example: “I need reliable video calls in a noisy shared office,” rather than “I want the best headphones.” Then list two deal-breakers such as microphone clarity, comfort or compatibility.</p>
-<h2>2. Set a complete US budget</h2><p>Include sales tax where applicable, accessories, replacement parts, subscription fees and likely maintenance. A lower advertised price can lead to a higher total cost. Use our <a href="ownership-cost.html">ownership cost calculator</a> to compare scenarios with your own figures.</p>
-<h2>3. Verify compatibility before comparing brands</h2><p>Check device dimensions, connections, operating-system support, voltage, Wi-Fi requirements or sizing as relevant. Use the manufacturer's specifications and the retailer's current listing rather than assuming two similar-looking models are interchangeable.</p>
-<h2>4. Compare three realistic choices</h2><p>Shortlist a budget option, a balanced option and a premium option. Score each against your own priorities in the <a href="decision-lab.html">Decision Lab</a>. Do not treat illustrative scores as independent product tests.</p>
-<h2>5. Check the purchase terms</h2><p>Before ordering, verify seller identity, current price, return window, warranty coverage, shipping costs and whether the item is sold or fulfilled by a third party. US state and local taxes vary.</p>
-<h2>Start with a category guide</h2><p><a href="guide-mesh-wifi.html">Mesh Wi-Fi</a> · <a href="guide-laptops.html">Laptops</a> · <a href="guide-wireless-headphones.html">Wireless headphones</a> · <a href="guide-robot-vacuums.html">Robot vacuums</a> · <a href="amazon.html">All 16 buying guides</a></p>
-<p><strong>Editorial disclosure:</strong> DealLens may earn commissions from qualifying purchases through approved affiliate links, at no extra cost to readers. We do not claim hands-on testing or live product prices on this page.</p></section>
+<header class="top"><a class="brand" href="index.html">DealLens <span>AI</span></a><nav aria-label="Main navigation"><a href="index.html#tools">Shopping tools</a><a href="index.html#guides">Buying guides</a><a href="decision-lab.html">Compare products</a></nav></header>
+<main class="fit-page">
+  <h1>Build your shopping plan</h1>
+  <p>Tell us what you’re buying and how far along you are. Get the checks that matter for that purchase and a tool for your next step.</p>
+  <section class="panel" aria-labelledby="plan-heading">
+    <h2 id="plan-heading">What are you shopping for?</h2>
+    <form class="fit-grid" id="shopping-plan" hidden>
+      <label>Product category<select id="plan-category" required><option value="">Choose a category</option></select></label>
+      <label>Where are you in the process?<select id="plan-stage" required><option value="research">Figuring out what I need</option><option value="compare">Comparing listings</option><option value="checkout">Checking a final choice</option></select></label>
+      <label>My budget, including tax and shipping (USD)<input id="plan-budget" type="number" min="0" max="10000000" step=".01"></label>
+      <label>My estimated total for this listing (USD, optional)<input id="plan-total" type="number" min="0" max="10000000" step=".01"></label>
+      <div class="fit-wide"><button class="btn primary" type="submit">Build my plan</button></div>
+      <div class="fit-wide" id="saved-actions" hidden><button class="btn" id="resume-plan" type="button">Resume saved plan</button> <button class="btn" id="forget-plan" type="button">Remove saved plan</button></div>
+    </form>
+    <noscript><p><a href="index.html#guides">Browse the buying guides</a> or <a href="us-shopping-checklist.html">use the US checkout checklist</a>.</p></noscript>
+    <p id="plan-status" role="status"></p>
+  </section>
+  <section class="panel" id="plan-result" aria-labelledby="result-heading" hidden>
+    <h2 id="result-heading" tabindex="-1">Your next steps</h2>
+    <p id="plan-summary"></p>
+    <ol id="plan-checks"></ol>
+    <p><a class="btn primary" id="plan-next"></a> <a class="btn" id="plan-guide">Read the buying guide</a></p>
+    <button class="btn" id="save-plan" type="button">Save on this device</button>
+    <p class="small" id="save-status" role="status">Saving is optional. Use it to resume a purchase later.</p>
+  </section>
+  <section class="panel">
+    <h2>Example: comparing two cordless drill listings</h2>
+    <p>If one listing includes a battery and charger and the other is tool-only, price both setups with the parts you still need. Then check that the battery model and charger work together before choosing a listing.</p>
+    <p>The planner uses editorial rules. It gives you checks and links to calculators. It does not check inventory or pick a retailer for you.</p>
+  </section>
 </main>
-<footer><div class="footer-grid"><div><strong>DealLens AI</strong><p>Independent buying criteria before shopping.</p></div><div><a href="amazon.html">Buying Guides</a><a href="start-here.html">Start Here</a></div><div><a href="about.html">Methodology</a><a href="editorial-policy.html">Editorial Policy</a></div><div><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></div><div class="footer-bottom">© 2026 DealLens AI</div></footer>
-</body></html>
+<footer><p><a href="editorial-policy.html">Editorial policy</a> · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></p></footer>
+</body>
+</html>

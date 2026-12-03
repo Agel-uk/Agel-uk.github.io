@@ -8,7 +8,7 @@
   const choice=()=>{try{return localStorage.getItem(KEY)}catch{return null}};
   const save=v=>{try{localStorage.setItem(KEY,v)}catch{}};
   let enabled=false;
-  const fitPages = new Set(["usb-c-dock-checker.html", "carry-on-fit-checker.html"]);
+  const fitPages = new Set(["usb-c-dock-checker.html", "carry-on-fit-checker.html", "buyer-advisor.html"]);
   function send(event,params){
     if(!enabled||typeof window.gtag!=="function")return;
     window.gtag("event",event,{...params,transport_type:"beacon"});
@@ -111,7 +111,8 @@
     recordToolComplete(tool) {
       const source = location.pathname.split("/").pop();
       const intendedPage = tool === "dock" ? "usb-c-dock-checker.html"
-        : tool === "luggage" ? "carry-on-fit-checker.html" : null;
+        : tool === "luggage" ? "carry-on-fit-checker.html"
+        : tool === "planner" ? "buyer-advisor.html" : null;
       if (source === intendedPage) send("shopping_tool_complete", { tool, source_page: source });
     }
   };

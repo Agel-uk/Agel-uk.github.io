@@ -120,3 +120,22 @@ test('US affiliate configuration and consent-based click measurement are present
   assert.match(analytics,/retailer_outbound_click/);
   assert.match(analytics,/deallens_analytics_consent_v1/);
 });
+
+test('shopping planner covers the guide library and preserves its comparison categories', () => {
+  const window = {};
+  runInNewContext(read('buyer-advisor-data.js'), { window });
+  const guides = Array.from(window.DEALLENS_GUIDES);
+  const home = read('index.html');
+  assert.equal(guides.length, 17);
+  assert.equal(new Set(guides.map(guide => guide.url)).size, 17);
+  assert.match(home, /href="buyer-advisor.html"/);
+  for (const guide of guides) {
+    assert.ok(exists(guide.url));
+    if (guide.guide) assert.ok(exists(guide.guide));
+    else {
+      const card = home.split('href="' + guide.url + '"')[1].split('</div>')[0];
+      assert.ok(card.includes(guide.comparison), guide.name);
+      assert.ok(exists(guide.comparison.split('?')[0]));
+    }
+  }
+});
