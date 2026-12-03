@@ -117,7 +117,8 @@
       const source = location.pathname.split("/").pop();
       const intendedPage = tool === "dock" ? "usb-c-dock-checker.html"
         : tool === "luggage" ? "carry-on-fit-checker.html"
-        : tool === "planner" ? "buyer-advisor.html" : null;
+        : tool === "planner" ? "buyer-advisor.html"
+        : tool === "comparison" ? "decision-lab.html" : null;
       if (source === intendedPage) send("shopping_tool_complete", { tool, source_page: source });
     }
   };

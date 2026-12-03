@@ -28,6 +28,12 @@ test("scorecard keeps unavailable separate from zero and computes like-for-like 
   assert.equal(out("net"), "$0.00");
   fill({impressions:1000, sessions:100, engaged:45, "tool-sessions":30, completions:12, "affiliate-sessions":9,
     "amazon-clicks":20, orders:2, fees:5, ads:0, costs:1});
+  fill({"planner-users":100,"planner-next":25,"planner-comparison":10});
+  assert.equal(out("planner-next"), "25%");
+  assert.equal(out("planner-comparison"), "40%");
+  fill({"planner-users":0,"planner-next":0,"planner-comparison":0});
+  assert.equal(out("planner-next"), "Unavailable");
+  assert.equal(out("planner-comparison"), "Unavailable");
   assert.equal(out("ctr"), "0%");
   assert.equal(out("engaged"), "45%");
   assert.equal(out("complete"), "40%");

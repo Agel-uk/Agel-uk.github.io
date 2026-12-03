@@ -38,3 +38,14 @@ The existing Buyer Advisor proves that client-side rules can route a goal, categ
 5. **Dashboard.** Download `_maintainer/commercial-dashboard.html` and open it locally. Enter the same period across reports and enter aggregate totals only. The file has no tracker, network calls or credentials. Leave missing input blank and save historical figures separately in your private records.
 
 Sources: [Search Console URL Inspection](https://support.google.com/webmasters/answer/9012289/), [GA4 DebugView](https://support.google.com/analytics/answer/7201382), [Amazon reporting definitions](https://affiliate-program.amazon.com/help/node/topic/GCDWWRFEMW3Q2TE2).
+
+
+## Measure the planner-to-comparison funnel
+
+Use the same complete date range, US Organic Search audience and root-only landing scope described above. Build one closed GA4 Funnel Exploration. Apply a session segment for US Organic Search traffic on the root site. Configure the steps in order, allowing intervening events and requiring each subsequent step within 30 minutes. Use the user totals reported by the funnel.
+
+1. Planner completion uses `shopping_tool_complete` with event parameter `tool = planner`.
+2. Add the subsequent `shopping_planner_next` event with parameter `action = comparison`. This means the shopper chose the Decision Lab link.
+3. Add `shopping_tool_complete` with `tool = comparison` and `source_page = decision-lab.html`. A comparison requires two scored options or two options with complete prices and fees. The funnel counts each user once per date range.
+
+Enter the three funnel user totals in the local dashboard. Register `tool` and `action` as event-scoped custom dimensions if needed, and start the baseline after they become available. Leave historical periods without the new signals blank. Rates describe tool usage and exclude sales or validated product quality. [GA4 Funnel Exploration](https://support.google.com/analytics/answer/9327974)
