@@ -58,6 +58,13 @@ dd{margin:0 0 .7rem}
       <label>Organic sessions with a tagged Amazon handoff<input id="affiliate-sessions" type="number" min="0" step="1"></label>
     </fieldset>
     <fieldset>
+      <legend>Planner funnel · US · Organic Search</legend>
+      <label>Users who completed the planner<input id="planner-users" type="number" min="0" step="1"></label>
+      <label>Of those, users who then chose Decision Lab<input id="planner-next" type="number" min="0" step="1"></label>
+      <label>Of those, users who then completed a comparison<input id="planner-comparison" type="number" min="0" step="1"></label>
+      <p>Use user counts from one closed GA4 Funnel Exploration.</p>
+    </fieldset>
+    <fieldset>
       <legend>Associates US · deallensai-20</legend>
       <label>Associates clicks<input id="amazon-clicks" type="number" min="0" step="1"></label>
       <label>Ordered items<input id="orders" type="number" min="0" step="1"></label>
@@ -80,6 +87,8 @@ dd{margin:0 0 .7rem}
       <dt>Search CTR</dt><dd class="stat" id="out-ctr">Unavailable</dd>
       <dt>Engaged sessions</dt><dd class="stat" id="out-engaged">Unavailable</dd>
       <dt>Tool completion rate</dt><dd class="stat" id="out-complete">Unavailable</dd>
+      <dt>Planner to Decision Lab</dt><dd class="stat" id="out-planner-next">Unavailable</dd>
+      <dt>Comparison completion after choosing Decision Lab</dt><dd class="stat" id="out-planner-comparison">Unavailable</dd>
       <dt>Sessions with tagged handoff</dt><dd class="stat" id="out-handoff">Unavailable</dd>
     </dl>
     <dl>
@@ -118,6 +127,9 @@ dd{margin:0 0 .7rem}
     show("ctr", rate("clicks","impressions",false), pct);
     show("engaged", rate("engaged","sessions"), pct);
     show("complete", rate("completions","tool-sessions"), pct);
+    const next = rate("planner-next","planner-users");
+    show("planner-next", next, pct);
+    show("planner-comparison", next === null ? null : rate("planner-comparison","planner-next"), pct);
     show("handoff", rate("affiliate-sessions","sessions"), pct);
     show("orders", rate("orders","amazon-clicks",false), number);
     show("fees", value("fees"), money);
