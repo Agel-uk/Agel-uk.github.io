@@ -108,6 +108,11 @@
   window.DealLensAnalytics = {
     enabled: () => enabled,
     resetConsent: () => { save("no"); location.reload(); },
+    recordPlannerNext(action) {
+      if (location.pathname.endsWith("/buyer-advisor.html") && ["comparison", "checkout", "guide", "tool"].includes(action)) {
+        send("shopping_planner_next", { action, source_page: "buyer-advisor.html" });
+      }
+    },
     recordToolComplete(tool) {
       const source = location.pathname.split("/").pop();
       const intendedPage = tool === "dock" ? "usb-c-dock-checker.html"
