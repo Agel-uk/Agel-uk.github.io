@@ -1,29 +1,130 @@
 "use strict";
 (() => {
-  const $ = id => document.getElementById(id);
-  const guides = Array.isArray(window.DEALLENS_GUIDES) ? window.DEALLENS_GUIDES : [];
-  const goalNames = {work:'Work & productivity',home:'Home & everyday use',travel:'Travel & commuting',fitness:'Fitness & outdoors',commute:'Calls & listening'};
-  const concerns = {value:'Compare total ownership cost, not just the headline price.',reliability:'Check warranty coverage, repair support, spare parts and seller reputation.',portability:'Verify size, weight, power requirements and real-world portability.',performance:'Check sustained performance under your actual workload, not marketing peaks.',simplicity:'Prefer clear controls, easy maintenance and a reasonable return window.'};
-  const create = (tag, text, cls) => { const el=document.createElement(tag); if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el; };
-  function render(){
-    const goal=$('goal').value, group=$('group').value, concern=$('concern').value, currency=$('currency').value;
-    const budgetInput=$('budget').value.trim(), budget=budgetInput===''?null:Number(budgetInput);
-    const report=$('brief'); report.replaceChildren();report.append(create('h2','Your buying brief'));
-    if(budget!==null&&(!Number.isFinite(budget)||budget<0||budget>10000000)){report.append(create('p','Enter a valid budget between 0 and 10,000,000.'));return;}
-    const heading=create('p','Shopping goal: '+goalNames[goal]+'.');report.append(heading);
-    const meta=create('div',undefined,'brief-meta');meta.append(create('span',budget===null?'Budget not specified':'Budget ceiling: '+new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(budget)+' '+currency));meta.append(create('span','Priority: '+$('concern').selectedOptions[0].text));report.append(meta);
-    const note=create('p','Key check: '+concerns[concern]);report.append(note);
-    const filtered=guides.filter(g=>group==='all'||g.group===group);
-    const ranked=filtered.map(g=>({g,score:(g.use===goal?5:0)+(g.group===group&&group!=='all'?3:0)+(g.group==='tech'&&goal==='commute'?1:0)})).sort((a,b)=>b.score-a.score||a.g.name.localeCompare(b.g.name)).slice(0,6);
-    if(!ranked.length){report.append(create('p','No category guides match. Try a different category.'));return;}
-    report.append(create('h3','Research these relevant categories'));
-    const cards=create('div',undefined,'advisor-results');
-    ranked.forEach(({g})=>{const card=create('article',undefined,'advisor-result');card.append(create('h3',g.name));card.append(create('p','Check first: '+g.primary+'.'));card.append(create('p','Also verify: '+g.secondary+'.'));const a=create('a','Read original buying guide →');a.href=g.url;card.append(a);cards.append(card);});report.append(cards);
-    report.append(create('h3','Before you buy'));
-    const ul=create('ul',undefined,'advisor-checks');['Confirm compatibility with devices and intended use.','Compare independent specifications and reputable reviews.','Check the retailer’s current price, taxes, shipping and returns.','Keep a record of warranty terms and the seller’s identity.','Use Decision Lab to compare verified products using your priorities.'].forEach(s=>ul.append(create('li',s)));report.append(ul);
-    report.append(create('p','No products were tested or priced by this tool. The category suggestions are editorial starting points, not endorsements.'));
+  const get = id => document.getElementById(id);
+  const form = get("shopping-plan");
+  const category = get("plan-category");
+  const stage = get("plan-stage");
+  const budget = get("plan-budget");
+  const total = get("plan-total");
+  const result = get("plan-result");
+  const status = get("plan-status");
+  const saveStatus = get("save-status");
+  const savedActions = get("saved-actions");
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const storageKey = "deallens-shopping-plan-v1";
+  const guides = window.DEALLENS_GUIDES;
+  const stages = ["research", "compare", "checkout"];
+  const comparisonTools = {
+    "guide-cordless-drills.html": ["guide-cordless-drills.html#drill-kit-math", "Compare drill kit costs"],
+    "guide-power-banks.html": ["guide-power-banks.html#power-bank-math", "Compare power and capacity"],
+    "guide-laptops.html": ["guide-laptops.html#laptop-setup-cost", "Compare laptop setup costs"],
+    "guide-monitors.html": ["usb-c-dock-checker.html", "Check dock and monitor fit"],
+    "guide-carry-on-luggage.html": ["carry-on-fit-checker.html", "Compare two bags"],
+    "usb-c-dock-checker.html": ["usb-c-dock-checker.html", "Check charging and display support"]
+  };
+  let currentPlan = null;
+
+  for (const guide of guides) category.add(new Option(guide.name, guide.url));
+  const categoryLinks = new Map(guides.map(guide => [guide.url, guide]));
+  const cents = input => input.value === "" ? null : Math.round(input.valueAsNumber * 100);
+
+  function validAmount(value) {
+    return value === null || (Number.isSafeInteger(value) && value >= 0 && value <= 1000000000);
   }
-  $('build').addEventListener('click',render);
-  $('clear').addEventListener('click',()=>{$('goal').value='work';$('group').value='all';$('budget').value='';$('currency').value='USD';$('concern').value='value';$('brief').replaceChildren(create('h2','Your buying brief'),create('p','Choose your shopping goal and select Build my buying brief.'));});
-  $('print').addEventListener('click',()=>window.print());
+
+  function readSaved() {
+    try {
+      const data = JSON.parse(localStorage.getItem(storageKey));
+      if (data && categoryLinks.has(data.category) && stages.includes(data.stage)
+          && validAmount(data.budget) && validAmount(data.total)) return data;
+    } catch {}
+    return null;
+  }
+
+  function addCheck(text) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    get("plan-checks").append(item);
+  }
+
+  function render(plan) {
+    currentPlan = plan;
+    const guide = categoryLinks.get(plan.category);
+    get("result-heading").textContent = "Your plan for " + guide.name.toLowerCase();
+    let summary = "Set an all-in budget when you have a listing to compare.";
+    if (plan.budget !== null && plan.total !== null) {
+      const remaining = plan.budget - plan.total;
+      const amount = money.format(Math.abs(remaining) / 100);
+      summary = remaining === 0 ? "Your estimate exactly matches your budget."
+        : remaining < 0 ? "Your estimate is " + amount + " over budget."
+          : "Your estimate leaves " + amount + " in your budget.";
+    } else if (plan.budget !== null) {
+      summary = "Budget: " + money.format(plan.budget / 100) + ". Add an all-in estimate to check the difference.";
+    } else if (plan.total !== null) {
+      summary = "Estimated total: " + money.format(plan.total / 100) + ". Enter a budget to check how much room you have.";
+    }
+    get("plan-summary").textContent = summary;
+    get("plan-checks").replaceChildren();
+    addCheck("Check the exact model for " + guide.primary.toLowerCase() + ".");
+    addCheck("Also verify " + guide.secondary.toLowerCase() + ".");
+    const checkout = plan.stage === "checkout";
+    addCheck(checkout
+      ? "Confirm the seller, total at checkout, return window and warranty for that listing."
+      : "Write down which requirements are still unverified before making a shortlist.");
+    const next = checkout ? ["us-shopping-checklist.html", "Review the checkout checklist"]
+      : plan.stage === "research" ? [guide.url, "Start with " + (guide.guide ? "the compatibility tool" : "the buying guide")]
+      : comparisonTools[guide.url] || [guide.comparison, "Compare your shortlist"];
+    get("plan-next").href = next[0];
+    get("plan-next").textContent = next[1];
+    get("plan-guide").href = guide.guide || guide.url;
+    get("plan-guide").hidden = get("plan-next").href === get("plan-guide").href;
+    saveStatus.textContent = "Saving is optional. Use it to resume a purchase later.";
+    result.hidden = false;
+    get("result-heading").focus();
+  }
+
+  form.addEventListener("input", () => {
+    currentPlan = null;
+    result.hidden = true;
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    render({category:category.value, stage:stage.value, budget:cents(budget), total:cents(total)});
+    window.DealLensAnalytics?.recordToolComplete("planner");
+  });
+  get("save-plan").addEventListener("click", () => {
+    if (!currentPlan) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(currentPlan));
+      savedActions.hidden = false;
+      saveStatus.textContent = "Saved on this device.";
+    } catch {
+      saveStatus.textContent = "This browser is blocking local saving.";
+    }
+  });
+  get("resume-plan").addEventListener("click", () => {
+    const plan = readSaved();
+    if (!plan) {
+      savedActions.hidden = true;
+      status.textContent = "No saved plan is available.";
+      return;
+    }
+    category.value = plan.category;
+    stage.value = plan.stage;
+    budget.value = plan.budget === null ? "" : (plan.budget / 100).toFixed(2);
+    total.value = plan.total === null ? "" : (plan.total / 100).toFixed(2);
+    render(plan);
+  });
+  get("forget-plan").addEventListener("click", () => {
+    try {
+      localStorage.removeItem(storageKey);
+      savedActions.hidden = true;
+      status.textContent = "Saved plan removed.";
+      category.focus();
+    } catch {
+      status.textContent = "This browser did not allow the saved plan to be removed.";
+    }
+  });
+  savedActions.hidden = !readSaved();
+  form.hidden = false;
 })();
